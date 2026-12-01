@@ -79,7 +79,7 @@ geo_conformal <- function(data, value, grid, ..., folds = 10, level = 0.9,
       NULL
     }
     on.exit(if (!is.null(old_seed)) {
-      assign(".Random.seed", old_seed, globalenv())
+      assign(".Random.seed", old_seed, globalenv()) # nolint: object_name_linter.
     }, add = TRUE)
     set.seed(seed)
   }
