@@ -12,8 +12,10 @@
     advise = tmr_advise,
     interpret = tmr_interpret,
     claims = function(x, args) {
-      # community data (often with coordinates too) belong to tidydiversity
-      if (any(c("abundance", "formula", "treatment") %in% args)) {
+      # community data (often with coordinates too) belong to tidydiversity;
+      # invasion records and soil profiles to tidyinvasion and tidysoilr
+      if (any(c("abundance", "formula", "treatment") %in% args) ||
+        inherits(x, c("inv_occurrence", "soil_profile", "soil_spectra"))) {
         return(FALSE)
       }
       # case counts over time without locations belong to tidyepidemio;
