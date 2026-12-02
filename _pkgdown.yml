@@ -192,6 +192,9 @@ navbar:
         - text: "tidysoilr: Soil analysis"
           icon: fa-mountain
           href: https://tidysoilr.in4metrix.dev/
+        - text: "tidypopr: Population ecology and genetics"
+          icon: fa-chart-line
+          href: https://tidypopr.in4metrix.dev/
     github:
       icon: fa-github
       aria-label: Source code on GitHub
