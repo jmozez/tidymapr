@@ -1,5 +1,8 @@
 # tidymapr (development version)
 
+* Installation instructions now recommend r-universe binaries (no Rtools or Xcode
+  needed on Windows or macOS), and there is a new Installation and
+  troubleshooting article.
 * `geo_conformal()`: distribution-free prediction intervals for spatial
   interpolation by CV+ conformal prediction (Barber et al. 2021), around
   any `geo_interpolate()` method. Random folds give the nominal coverage

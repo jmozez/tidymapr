@@ -21,29 +21,37 @@ It needs no previous experience of R. If you already use R, skip to
 |---|---|---|
 | **R** (4.1 or newer) | The language that runs the analysis | <https://cran.r-project.org> |
 | **RStudio Desktop** | The program you type and run code in | <https://posit.co/download/rstudio-desktop/> |
-| **tidymapr** | This package | From GitHub, below |
-| **Build tools** | To build tidymapr from source | See the table below |
+| **tidymapr** | This package | From r-universe, below |
 
-tidymapr is installed from GitHub source, so your computer compiles its C++
-code once, which needs the build tools for your operating system:
+tidymapr is installed from r-universe as a ready-made binary, so you do not
+need Rtools (Windows) or Xcode (macOS). On Windows and macOS the spatial
+libraries (GDAL, GEOS, PROJ) come inside the CRAN binaries of **sf** and
+**terra**. If R says it needs to compile, update R instead; see the
+[Installation and troubleshooting](https://tidymapr.in4metrix.dev/articles/installation.html)
+article.
 
-| Operating system | Install once | How to check it worked |
-|---|---|---|
-| **Windows** | **Rtools** matching your R version, from <https://cran.r-project.org/bin/windows/Rtools/> (accept the defaults) | `pkgbuild::has_build_tools(debug = TRUE)` returns `TRUE` |
-| **macOS** | Apple's command-line tools: run `xcode-select --install` in the Terminal app | Same check as Windows |
-| **Ubuntu or Debian Linux** | `sudo apt install build-essential libgdal-dev libgeos-dev libproj-dev libudunits2-dev` | Same check as Windows |
-| **Fedora Linux** | `sudo dnf install gcc-c++ gdal-devel geos-devel proj-devel udunits2-devel` | Same check as Windows |
+On Linux, r-universe provides binaries for recent Ubuntu. On other
+distributions sf and terra compile from source, which needs the system
+libraries:
 
-On Windows and macOS the spatial libraries (GDAL, GEOS, PROJ) come inside
-the CRAN binaries of **sf** and **terra**, so the build tools are all you
-need. On Linux, the `-dev` libraries above let sf and terra compile.
+| Linux | Install once |
+|---|---|
+| **Ubuntu or Debian** | `sudo apt install build-essential libgdal-dev libgeos-dev libproj-dev libudunits2-dev` |
+| **Fedora** | `sudo dnf install gcc-c++ gdal-devel geos-devel proj-devel udunits2-devel` |
 
 ## Install tidymapr
 
-Install tidymapr, tidydiversity and tidyvisor with the commands in the
-[Installation](https://tidymapr.in4metrix.dev/#installation) section of the
-home page, typed in the **Console** pane of RStudio (bottom left). Most of this
-guide also uses the optional spatial packages; install them with
+Type this in the **Console** pane of RStudio (bottom left) to install tidymapr
+and its companions tidydiversity and tidyvisor as binaries:
+
+```r
+install.packages(
+  c("tidymapr", "tidydiversity", "tidyvisor"),
+  repos = c("https://jmozez.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+Most of this guide also uses the optional spatial packages; install them with
 `install.packages(c("sf", "terra", "patchwork", "ggnewscale", "geomtextpath", "mgcv"))`.
 
 Check the installation:
@@ -152,7 +160,7 @@ geo_save(m, "figures/figure-1.pdf", width = 174, height = 120, units = "mm")
 
 | Message | Cause | Fix |
 |---|---|---|
-| `Could not find tools necessary to compile a package` | Building from source without build tools | Install Rtools (Windows) or run `xcode-select --install` (macOS), then restart RStudio |
+| `Could not find tools necessary to compile a package` | R is building from source, usually because R is older than the binaries cover | Update R, then rerun the `install.packages()` command above (Rtools or Xcode are only needed for source builds) |
 | `there is no package called 'sf'` (or terra) | Optional package not installed | `install.packages(c("sf", "terra"))` |
 | `configure: error: gdal-config not found` (Linux) | GDAL development library missing | `sudo apt install libgdal-dev libgeos-dev libproj-dev` |
 | `lazy-load database ... is corrupt` | Package updated while loaded | **Session → Restart R**, then `library(tidymapr)` |

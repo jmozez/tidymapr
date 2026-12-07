@@ -87,38 +87,40 @@ tidyepidemio.
 
 ## Installation
 
-Install tidymapr first, then the companion packages you use with it:
+The quickest and most reliable way to install `tidymapr` is from r-universe,
+which serves ready-made binaries for Windows and macOS. You do not need
+Rtools, Xcode or a compiler:
 
 ```r
-# install.packages("remotes")
-
-# 1. tidymapr: spatial analysis and remote sensing (maps, species
-#    distributions, the spread of invasions and epidemics, range shifts,
-#    spatial autocorrelation)
-remotes::install_github("jmozez/tidymapr")
-
-# 2. tidydiversity: community ecology (taxonomic, phylogenetic and
-#    functional diversity, beta diversity, ordination and multivariate tests)
-remotes::install_github("jmozez/tidydiversity")
-
-# 3. tidyepidemio: epidemiology (outbreaks, incidence, growth, Rt,
-#    associations, survival, diagnostic tests and surveillance)
-remotes::install_github("jmozez/tidyepidemio")
-
-# 4. tidyvisor: the statistical advisor for all of them (study design,
-#    power, assumption checks, which analysis, plain-language
-#    interpretation, post hoc comparisons, and the Results sentence,
-#    figure and table for the paper)
-remotes::install_github("jmozez/tidyvisor")
+install.packages(
+  "tidymapr",
+  repos = c("https://jmozez.r-universe.dev", "https://cloud.r-project.org")
+)
 ```
 
-tidymapr works on its own; tidydiversity adds the community-ecology
-analyses, tidyepidemio the epidemiology, and tidyvisor the advice and
-interpretation. tidymapr maps and analyses the spatial side of their
-results.
+Listing both repositories means every dependency also arrives as a binary.
+Binaries are built for the current R release and the one before it, so
+update R first if you are more than a release behind (the minimum is R 4.1.0).
+`tidymapr` includes compiled C++ code, so building it from source needs a
+compiler (Rtools or Xcode). The ready-made binaries avoid that. If anything
+goes wrong, see [Installation and
+troubleshooting](https://tidymapr.in4metrix.dev/articles/installation.html).
 
-The packages are built from source, which needs Rtools on Windows or the
-Xcode command-line tools on macOS (`xcode-select --install`).
+To add the companion packages, use the same repositories:
+
+```r
+install.packages(
+  c("tidydiversity", "tidyepidemio", "tidyvisor"),
+  repos = c("https://jmozez.r-universe.dev", "https://cloud.r-project.org")
+)
+```
+
+**For developers only:** installing from GitHub with
+`pak::pak("jmozez/tidymapr")` or `remotes::install_github("jmozez/tidymapr")`
+builds from source. On Windows that needs
+[Rtools](https://cran.r-project.org/bin/windows/Rtools/), and on macOS it
+needs the Xcode command-line tools (and gfortran for some packages). Most
+users should use the r-universe line above instead.
 
 The source code lives on GitHub, <https://github.com/jmozez/tidymapr>, with a mirror on GitLab, <https://gitlab.com/jimmy.moses/tidymapr>.
 
