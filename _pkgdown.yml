@@ -78,6 +78,7 @@ reference:
     desc: Interpolation and kriging, spatial autocorrelation and hotspots, distances, computed in C++ on several cores.
     contents:
       - geo_interpolate
+      - geo_conformal
       - geo-local
       - geo_dbscan
       - geo_landscape
