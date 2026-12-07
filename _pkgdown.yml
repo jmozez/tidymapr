@@ -181,9 +181,9 @@ navbar:
         - text: "tidyepidemio: Epidemiological analysis"
           icon: fa-virus
           href: https://tidyepidemio.in4metrix.dev/
-        - text: "tidyinvasion: Invasion biology and biosecurity"
+        - text: "tidyinvadr: Invasion biology and biosecurity"
           icon: fa-seedling
-          href: https://tidyinvasion.in4metrix.dev/
+          href: https://tidyinvadr.in4metrix.dev/
         - text: "tidymetr: Meta-analysis and evidence synthesis"
           icon: fa-layer-group
           href: https://tidymetr.in4metrix.dev/
