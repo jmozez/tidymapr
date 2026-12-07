@@ -162,6 +162,7 @@ GDB
 GEBCO
 GEDI
 GEOS
+gfortran
 GML
 GNDVI
 GPX
@@ -414,6 +415,7 @@ Trichoptera
 Tripel
 Trophic
 Tw
+UDUNITS
 UKESM
 UKESM1
 UNDP
@@ -440,6 +442,7 @@ Wei
 Winkel
 WorldClim
 WorldCover
+Xcode
 YAML
 Yasuhara
 Yawan
