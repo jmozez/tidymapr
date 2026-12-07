@@ -160,9 +160,14 @@ reference:
 navbar:
   bg: dark
   structure:
-    left: [intro, userguide, tutorials, gallery, reference, news, ecosystem, search, github, gitlab]
+    left: [intro, install, userguide, tutorials, gallery, reference, news, ecosystem, search, github, gitlab]
     right: []
   components:
+    install:
+      text: Install
+      icon: fa-download
+      aria-label: Installation and troubleshooting
+      href: articles/installation.html
     ecosystem:
       text: Ecosystem
       icon: fa-cubes
@@ -265,6 +270,7 @@ articles:
     navbar: ~
     contents:
       - tidymapr
+      - articles/installation
   - title: User guide
     contents:
       - articles/user-guide
