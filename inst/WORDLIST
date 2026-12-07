@@ -2,6 +2,8 @@
 2A
 2Dt
 3's
+AICc
+AOA
 AR
 AR6
 AWS
@@ -45,6 +47,7 @@ Borcard
 Braak
 Bradypus
 Brehm
+Brunsdon
 Bruyn
 BugReports
 Butterill
@@ -66,6 +69,7 @@ Caceres
 Caddisflies
 Cadotte
 Callaghan
+Candes
 Canoco
 Cardelús
 Carmona
@@ -95,6 +99,7 @@ DCA
 DEM
 DEMs
 DGN
+DI
 DWG
 DXF
 DaPhnE
@@ -144,6 +149,7 @@ Fithian
 FlatGeobuf
 ForestGEO
 Fortin
+Fotheringham
 Frenne
 Féret
 GADM
@@ -161,6 +167,7 @@ GNDVI
 GPX
 GRIB
 GVF
+GWmodel
 Gauthier
 GeoJSON
 GeoPackage
@@ -173,6 +180,7 @@ Getis
 Gi
 Gillet
 GitLab
+Gollini
 Gordonvale
 Gotelli
 Greenlees
@@ -248,6 +256,7 @@ MEM2
 MEM20
 MEM5
 MEMs
+MKL
 MNDWI
 MODIS
 MacEachren
@@ -300,6 +309,7 @@ Oecologia
 Oecophylla
 Okabe
 Oksanen
+OpenBLAS
 OpenFileGDB
 OpenMP
 OpenStreetMap
@@ -316,6 +326,7 @@ Pagel
 Pagel's
 Partialling
 Patuxent
+Pebesma
 Peres
 Podani's
 Poisson
@@ -330,6 +341,7 @@ RG
 RG2004
 RStudio
 Rahbek
+Ramdas
 Ramu
 Randin
 RangeModel
@@ -347,6 +359,7 @@ Rohani
 Roxygen
 RoxygenNote
 Rtools
+S'S
 S2
 SDM
 SDMs
@@ -391,6 +404,7 @@ TWI
 Theorema
 Thuiller
 Théâtre
+Tibshirani
 Tiede
 Tingley
 Tobler
@@ -464,6 +478,7 @@ bioRxiv
 bioclim
 biomod
 biomod2
+bisquare
 btp
 caddisflies
 catalogue's
@@ -701,6 +716,7 @@ tidyverse
 tidyvisor
 tmap
 topo
+tr
 triplot
 triplots
 unmanipulated
@@ -723,14 +739,3 @@ zenodo
 zoogenic
 Šavrič
 ε
-AICc
-AOA
-bisquare
-Brunsdon
-DI
-Fotheringham
-Gollini
-GWmodel
-Pebesma
-S'S
-tr

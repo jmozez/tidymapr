@@ -1,4 +1,9 @@
+#define USE_FC_LEN_T
 #include <Rcpp.h>
+#include <R_ext/Lapack.h>
+#ifndef FCONE
+#define FCONE
+#endif
 #include <cmath>
 #include <vector>
 #include <algorithm>
@@ -153,71 +158,57 @@ List geo_krige_cpp(NumericVector xs, NumericVector ys, NumericVector zs,
     A(n, i) = 1.0;
   }
   A(n, n) = 0.0;
-  // Invert A once with Gauss-Jordan elimination (partial pivoting)
-  std::vector<double> a(m * m), inv(m * m, 0.0);
-  for (int i = 0; i < m; ++i) {
-    for (int j = 0; j < m; ++j) a[i * m + j] = A(i, j);
-    inv[i * m + i] = 1.0;
-  }
-  for (int c = 0; c < m; ++c) {
-    int piv = c;
-    for (int r = c + 1; r < m; ++r) {
-      if (std::fabs(a[r * m + c]) > std::fabs(a[piv * m + c])) piv = r;
-    }
-    if (std::fabs(a[piv * m + c]) < 1e-14) stop("Kriging system is singular (duplicate locations?).");
-    if (piv != c) {
-      for (int j = 0; j < m; ++j) {
-        std::swap(a[c * m + j], a[piv * m + j]);
-        std::swap(inv[c * m + j], inv[piv * m + j]);
-      }
-    }
-    const double d = a[c * m + c];
-    for (int j = 0; j < m; ++j) { a[c * m + j] /= d; inv[c * m + j] /= d; }
-    for (int r = 0; r < m; ++r) {
-      if (r == c) continue;
-      const double f = a[r * m + c];
-      if (f == 0.0) continue;
-      for (int j = 0; j < m; ++j) {
-        a[r * m + j] -= f * a[c * m + j];
-        inv[r * m + j] -= f * inv[c * m + j];
-      }
-    }
-  }
-  NumericVector pred(np), var(np);
-  // Prediction is b . (A^-1 z): precompute alpha = A^-1 [z, 0] once, so each
-  // target costs O(n) instead of O(n^2). A^-1 is symmetric.
+  // Factorise A once (LU with partial pivoting, LAPACK dgetrf), then solve
+  // for all targets in blocks with dgetrs (level-3 BLAS). This replaces an
+  // explicit inverse: it is faster, more accurate, and scales with an
+  // optimised BLAS (OpenBLAS, MKL, Accelerate).
+  std::vector<double> lu(static_cast<size_t>(m) * m);
+  for (int j = 0; j < m; ++j)
+    for (int i = 0; i < m; ++i) lu[static_cast<size_t>(j) * m + i] = A(i, j);
+  std::vector<int> ipiv(m);
+  int info = 0;
+  F77_CALL(dgetrf)(&m, &m, lu.data(), &m, ipiv.data(), &info);
+  if (info != 0) stop("Kriging system is singular (duplicate locations?).");
+  const char trans = 'N';
+  // alpha = A^-1 [z, 0]: each prediction is then b . alpha, O(n) per target
   std::vector<double> alpha(m, 0.0);
-  for (int i = 0; i < m; ++i) {
-    double s2 = 0.0;
-    for (int j = 0; j < n; ++j) s2 += inv[i * m + j] * zs[j];
-    alpha[i] = s2;
-  }
+  for (int i = 0; i < n; ++i) alpha[i] = zs[i];
+  int one = 1;
+  F77_CALL(dgetrs)(&trans, &m, &one, lu.data(), &m, ipiv.data(), alpha.data(), &m, &info FCONE);
+  NumericVector pred(np), var(np);
   const double *XS = xs.begin(), *YS = ys.begin(), *XP = xp.begin(), *YP = yp.begin();
   double *PR = pred.begin(), *VA = var.begin();
+  const int block = 256;
+  std::vector<double> B, W;
+  for (int p0 = 0; p0 < np; p0 += block) {
+    const int k = std::min(block, np - p0);
+    B.assign(static_cast<size_t>(m) * k, 0.0);
 #ifdef _OPENMP
 #pragma omp parallel for num_threads(tmr_threads(threads)) schedule(static)
 #endif
-  for (int p = 0; p < np; ++p) {
-    std::vector<double> b(m);
-    for (int i = 0; i < n; ++i) {
-      b[i] = vario(dist_xy(XS[i], YS[i], XP[p], YP[p], lonlat), model, nugget, psill, range);
-    }
-    b[n] = 1.0;
-    double z = 0.0;
-    for (int i = 0; i < m; ++i) z += b[i] * alpha[i];
-    PR[p] = z;
-    if (variance) {
-      // sigma^2 = b' A^-1 b, using symmetry of A^-1
-      double v = 0.0;
-      for (int i = 0; i < m; ++i) {
-        const double *row = &inv[i * m];
-        double s2 = 0.0;
-        for (int j = 0; j < m; ++j) s2 += row[j] * b[j];
-        v += b[i] * s2;
+    for (int c = 0; c < k; ++c) {
+      double *col = &B[static_cast<size_t>(c) * m];
+      const int p = p0 + c;
+      for (int i = 0; i < n; ++i) {
+        col[i] = vario(dist_xy(XS[i], YS[i], XP[p], YP[p], lonlat), model, nugget, psill, range);
       }
-      VA[p] = v;
+      col[n] = 1.0;
+      double z = 0.0;
+      for (int i = 0; i < m; ++i) z += col[i] * alpha[i];
+      PR[p] = z;
+    }
+    if (variance) {
+      // sigma^2 = b' A^-1 b for every target of the block at once
+      W = B;
+      F77_CALL(dgetrs)(&trans, &m, &k, lu.data(), &m, ipiv.data(), W.data(), &m, &info FCONE);
+      for (int c = 0; c < k; ++c) {
+        const double *bc = &B[static_cast<size_t>(c) * m], *wc = &W[static_cast<size_t>(c) * m];
+        double v = 0.0;
+        for (int i = 0; i < m; ++i) v += bc[i] * wc[i];
+        VA[p0 + c] = v;
+      }
     } else {
-      VA[p] = NA_REAL;
+      for (int c = 0; c < k; ++c) VA[p0 + c] = NA_REAL;
     }
   }
   return List::create(_["prediction"] = pred, _["variance"] = var);

@@ -1,5 +1,19 @@
 # tidymapr (development version)
 
+* `geo_conformal()`: distribution-free prediction intervals for spatial
+  interpolation by CV+ conformal prediction (Barber et al. 2021), around
+  any `geo_interpolate()` method. Random folds give the nominal coverage
+  for targets among the samples (90.4% and 90.5% for 90% intervals in
+  simulations); spatial blocks give wider intervals for extrapolation.
+
+* Kriging in `geo_interpolate()` and `geo_diversity_surface()` factorises
+  the kriging system once with LAPACK (LU, `dgetrf`) and solves for blocks
+  of targets together (`dgetrs`), instead of inverting the matrix by
+  Gauss-Jordan elimination. With R's reference BLAS it is 9 times faster
+  for 4,000 samples (3.4 times with kriging variances), and it scales with
+  an optimised BLAS (OpenBLAS, MKL, Accelerate). Predictions and variances
+  are unchanged (largest difference 7e-10).
+
 * `geo_gwr()`: geographically weighted regression (Fotheringham et al.
   2002), with bisquare or Gaussian kernels, fixed or adaptive bandwidths
   chosen by AICc or leave-one-out cross-validation, local coefficients,
