@@ -90,7 +90,54 @@ test_that("geo_gadm network download is skipped on CRAN", {
   skip_on_cran()
   skip_if_not_installed("geodata")
   skip_if_offline()
-  png0 <- geo_gadm("PNG", level = 0, download = TRUE)
+  cache_dir <- tempfile("gadm-cache")
+  on.exit(unlink(cache_dir, recursive = TRUE), add = TRUE)
+  png0 <- tryCatch(
+    geo_gadm("PNG", level = 0, cache_dir = cache_dir, download = TRUE),
+    error = function(e) {
+      msg <- conditionMessage(e)
+      unavailable <- grepl(
+        "did not return any data|out of service|off-line|download failed",
+        msg,
+        ignore.case = TRUE
+      )
+      if (unavailable) {
+        testthat::skip("GADM download server unavailable")
+      }
+      stop(e)
+    }
+  )
   expect_s3_class(png0, "sf")
   expect_true(nrow(png0) >= 1)
+})
+
+test_that("geo_gadm gives a clear error when geodata returns NULL", {
+  skip_if_not_installed("sf")
+  skip_if_not_installed("geodata")
+  cache_dir <- tempfile("gadm-cache")
+  on.exit(unlink(cache_dir, recursive = TRUE), add = TRUE)
+  local_mocked_bindings(
+    gadm = function(...) {
+      message("The geodata server seems to be temporary out of service.")
+      NULL
+    },
+    .package = "geodata"
+  )
+  expect_error(
+    suppressMessages(
+      geo_gadm("PNG", level = 0, cache_dir = cache_dir, download = TRUE)
+    ),
+    "did not return any data"
+  )
+  err <- tryCatch(
+    suppressMessages(
+      geo_gadm("PNG", level = 0, cache_dir = cache_dir, download = TRUE)
+    ),
+    error = function(e) e
+  )
+  msg <- conditionMessage(err)
+  expect_match(msg, "temporary out of service", fixed = TRUE)
+  expect_match(msg, "temporarily out of service", fixed = TRUE)
+  expect_match(msg, "path", fixed = TRUE)
+  expect_false(file.exists(file.path(cache_dir, "gadm_PNG_lev0_v4.1.gpkg")))
 })

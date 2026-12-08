@@ -82,9 +82,20 @@ geo_gadm <- function(country = "PNG",
     )
   }
   rlang::check_installed("geodata")
+  # Capture any warnings / messages from geodata (for example "out of
+  # service" notices) so they can be reported if no data come back.
+  notes <- character()
   vect <- tryCatch(
-    geodata::gadm(
-      country = country, level = level, path = cache_dir, version = version
+    withCallingHandlers(
+      geodata::gadm(
+        country = country, level = level, path = cache_dir, version = version
+      ),
+      warning = function(w) {
+        notes <<- c(notes, conditionMessage(w))
+      },
+      message = function(m) {
+        notes <<- c(notes, conditionMessage(m))
+      }
     ),
     error = function(e) {
       cli::cli_abort(
@@ -106,7 +117,24 @@ geo_gadm <- function(country = "PNG",
   } else if (inherits(vect, "sf")) {
     out <- vect
   } else {
-    cli::cli_abort("Unexpected GADM return type from geodata.")
+    notes <- unique(trimws(notes[nzchar(trimws(notes))]))
+    # Escape braces so cli does not try to interpolate geodata's text
+    notes <- gsub("}", "}}", gsub("{", "{{", notes, fixed = TRUE), fixed = TRUE)
+    details <- if (length(notes) > 0) {
+      stats::setNames(notes, rep("x", length(notes)))
+    } else {
+      character()
+    }
+    cli::cli_abort(
+      c(
+        "GADM download did not return any data for {.val {country}} level {level}.",
+        details,
+        "i" = "The GADM/geodata server may be temporarily out of service.",
+        "i" = paste(
+          "Try again later, or pass a local GeoPackage with {.arg path}."
+        )
+      )
+    )
   }
   # Persist as GeoPackage in the tidymapr cache for next time
   tryCatch(
