@@ -161,6 +161,62 @@ to allow `jmozez.r-universe.dev` and `cloud.r-project.org`, or download the
 file on another network and install it with
 `install.packages("<file>", repos = NULL)`.
 
+## Keeping packages up to date
+
+Updating a package installs the new version over the old one, so there is no
+need to uninstall anything first. To update everything you have installed now:
+
+```r
+update.packages(ask = FALSE)
+```
+
+With tidyvisor installed, this one line turns on a weekly automatic check:
+
+```r
+tidyvisor::tv_update(auto = TRUE)
+```
+
+It asks first, then adds a short, clearly marked block to your `.Rprofile`.
+From then on, once a week when you start R, your packages are updated. To turn
+it off again:
+
+```r
+tidyvisor::tv_update(auto = FALSE)
+```
+
+To update now and see which packages changed, run `tidyvisor::tv_update()`.
+
+If you do not use tidyvisor, you can add the same block yourself. Open your
+`.Rprofile` with `usethis::edit_r_profile()`, or edit the file `~/.Rprofile`
+in any text editor, and paste in:
+
+```r
+# >>> tidyvisor automatic package updates >>>
+options(repos = c(
+  jmozez = "https://jmozez.r-universe.dev",
+  CRAN = "https://cloud.r-project.org"
+))
+local({
+  stamp <- file.path(tools::R_user_dir("tidyvisor", "cache"), "last-update")
+  due <- !file.exists(stamp) ||
+    difftime(Sys.time(), file.mtime(stamp), units = "days") > 7
+  if (interactive() && due) {
+    message("Checking for package updates (once a week)...")
+    try(utils::update.packages(ask = FALSE, checkBuilt = TRUE), silent = TRUE)
+    dir.create(dirname(stamp), recursive = TRUE, showWarnings = FALSE)
+    file.create(stamp)
+  }
+})
+# <<< tidyvisor automatic package updates <<<
+```
+
+Save the file and restart R. To turn it off, delete the lines from the first
+marker comment to the last one.
+
+On Windows, R cannot update a package that is loaded in the current session,
+and may say it cannot remove or replace it. Restart R (or RStudio), do not load
+any packages, and run the update again.
+
 ## Reporting a problem
 
 Open an issue at <https://github.com/jmozez/tidymapr/issues> and include:
