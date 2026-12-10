@@ -1,10 +1,21 @@
 # Copy main and tags to the GitLab mirror (gitlab.com/jimmy.moses/tidymapr).
 # Needs the repository secret GITLAB_TOKEN (GitLab token with write_repository).
+#
+# Run by hand with "overwrite" ticked to replace the GitLab mirror with every
+# GitHub branch and tag, force-pushing and deleting GitLab-only refs. This is
+# meant to be a one-time fix for a diverged mirror. Lifting the protected
+# branch force-push block needs a token with the api scope as well.
 on:
   push:
     branches: [main]
     tags: ["*"]
   workflow_dispatch:
+    inputs:
+      overwrite:
+        description: "One-time: overwrite the GitLab mirror with all GitHub branches and tags"
+        type: boolean
+        required: false
+        default: false
 
 name: gitlab-mirror
 
@@ -14,11 +25,18 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     if: ${{ github.repository == 'jmozez/tidymapr' }}
+    env:
+      GITLAB_API: https://gitlab.com/api/v4
+      GITLAB_PROJECT_ID: "88651103"
+      GIT_TERMINAL_PROMPT: "0"
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # Normal mirroring: plain (non-force) push of main and tags.
       - name: Push to GitLab
+        if: ${{ !inputs.overwrite }}
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
@@ -26,3 +44,143 @@ jobs:
           url="https://oauth2:${GITLAB_TOKEN}@gitlab.com/jimmy.moses/tidymapr.git"
           git push "$url" HEAD:refs/heads/main
           git push "$url" --tags
+
+      # One-time overwrite, step 1: fetch every GitHub branch and tag, since
+      # actions/checkout may only fetch the branch that triggered the run.
+      - name: "Overwrite: fetch all GitHub branches and tags"
+        if: ${{ inputs.overwrite }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "::add-mask::$GITLAB_TOKEN"
+          if [ -z "$GITLAB_TOKEN" ]; then echo "::error::Add the GITLAB_TOKEN secret"; exit 1; fi
+          git fetch --prune origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+          # Drop the origin/HEAD symref so it is not pushed as a branch called HEAD.
+          git update-ref -d refs/remotes/origin/HEAD 2>/dev/null || true
+          echo "GitHub branches:"
+          git for-each-ref --format='  %(refname:lstrip=3)' refs/remotes/origin/
+          echo "GitHub tags:"
+          git for-each-ref --format='  %(refname:lstrip=2)' refs/tags/
+
+      # Step 2: save the GitLab protected branch settings and temporarily
+      # allow force-push where it is blocked.
+      - name: "Overwrite: temporarily allow force-push on GitLab"
+        if: ${{ inputs.overwrite }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "::add-mask::$GITLAB_TOKEN"
+          saved="$RUNNER_TEMP/gitlab-protected-branches.json"
+          body="$RUNNER_TEMP/gitlab-response.json"
+          scope_msg="GitLab API returned HTTP %s: GITLAB_TOKEN lacks the api scope (it may be write_repository only). Continuing with the push anyway; it will be rejected if force-push is still blocked."
+
+          status=$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+            "$GITLAB_API/projects/$GITLAB_PROJECT_ID/protected_branches?per_page=100") || status=000
+          if [ "$status" = "401" ] || [ "$status" = "403" ]; then
+            echo "::warning::$(printf "$scope_msg" "$status")"
+            exit 0
+          elif [ "$status" != "200" ]; then
+            echo "::warning::Could not read GitLab protected branches (HTTP $status). Continuing with the push anyway."
+            exit 0
+          fi
+          cp "$body" "$saved"
+          echo "Saved GitLab protected branch settings:"
+          jq '[.[] | {name, allow_force_push, push_access_levels, merge_access_levels}]' "$saved"
+
+          jq -r '.[] | select(.allow_force_push == false) | .name' "$saved" | while IFS= read -r name; do
+            enc=$(jq -rn --arg n "$name" '$n | @uri')
+            status=$(curl -sS -o "$body" -w '%{http_code}' -X PATCH \
+              -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+              --data-urlencode "allow_force_push=true" \
+              "$GITLAB_API/projects/$GITLAB_PROJECT_ID/protected_branches/$enc") || status=000
+            if [ "$status" = "200" ]; then
+              echo "Allowed force-push on protected branch '$name'"
+            elif [ "$status" = "401" ] || [ "$status" = "403" ]; then
+              echo "::warning::$(printf "$scope_msg" "$status")"
+            else
+              echo "::warning::Could not allow force-push on '$name' (HTTP $status)"
+            fi
+          done
+
+      # Step 3: make GitLab branches and tags match GitHub exactly.
+      - name: "Overwrite: force-push all branches and tags to GitLab"
+        if: ${{ inputs.overwrite }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "::add-mask::$GITLAB_TOKEN"
+          url="https://oauth2:${GITLAB_TOKEN}@gitlab.com/jimmy.moses/tidymapr.git"
+          # Wildcard refspecs so --prune deletes GitLab-only branches and tags.
+          git push --force --prune "$url" '+refs/remotes/origin/*:refs/heads/*'
+          git push --force --prune "$url" '+refs/tags/*:refs/tags/*'
+
+      # Step 4: always put the protected branch settings back as they were.
+      - name: "Overwrite: restore GitLab branch protection"
+        if: ${{ always() && inputs.overwrite }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "::add-mask::$GITLAB_TOKEN"
+          saved="$RUNNER_TEMP/gitlab-protected-branches.json"
+          body="$RUNNER_TEMP/gitlab-response.json"
+          if [ ! -s "$saved" ]; then
+            echo "No saved protected branch settings (the API was not reachable with this token), so nothing to restore."
+            exit 0
+          fi
+          norm='{allow_force_push,
+                 push_access_levels: ([.push_access_levels[]? | {access_level, user_id, group_id, deploy_key_id}] | sort_by(.access_level, .user_id, .group_id, .deploy_key_id)),
+                 merge_access_levels: ([.merge_access_levels[]? | {access_level, user_id, group_id}] | sort_by(.access_level, .user_id, .group_id))}'
+          failed=0
+          while IFS= read -r name; do
+            enc=$(jq -rn --arg n "$name" '$n | @uri')
+            want_fp=$(jq -r --arg n "$name" '.[] | select(.name == $n) | .allow_force_push' "$saved")
+            status=$(curl -sS -o "$body" -w '%{http_code}' -X PATCH \
+              -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+              --data-urlencode "allow_force_push=$want_fp" \
+              "$GITLAB_API/projects/$GITLAB_PROJECT_ID/protected_branches/$enc") || status=000
+            echo "Restore allow_force_push=$want_fp on '$name': HTTP $status"
+
+            status=$(curl -sS -o "$body" -w '%{http_code}' \
+              -H "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+              "$GITLAB_API/projects/$GITLAB_PROJECT_ID/protected_branches/$enc") || status=000
+            if [ "$status" != "200" ]; then
+              echo "::error::Could not read back protected branch '$name' (HTTP $status)"
+              failed=1
+              continue
+            fi
+            want=$(jq -S --arg n "$name" ".[] | select(.name == \$n) | $norm" "$saved")
+            got=$(jq -S "$norm" "$body")
+            echo "Saved settings for '$name':"
+            echo "$want"
+            echo "Current settings for '$name':"
+            echo "$got"
+            if [ "$want" = "$got" ]; then
+              echo "'$name': settings match"
+            else
+              echo "::error::Protected branch '$name' settings differ from the saved settings"
+              failed=1
+            fi
+          done < <(jq -r '.[].name' "$saved")
+          exit "$failed"
+
+      # Step 5: check GitLab now has exactly the same branches and tags as GitHub.
+      - name: "Overwrite: verify GitLab matches GitHub"
+        if: ${{ inputs.overwrite }}
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          echo "::add-mask::$GITLAB_TOKEN"
+          url="https://oauth2:${GITLAB_TOKEN}@gitlab.com/jimmy.moses/tidymapr.git"
+          github="$RUNNER_TEMP/github-refs.txt"
+          gitlab="$RUNNER_TEMP/gitlab-refs.txt"
+          git ls-remote --heads --tags origin | awk '{print $2, $1}' | sort > "$github"
+          git ls-remote --heads --tags "$url" | awk '{print $2, $1}' | sort > "$gitlab"
+          echo "GitHub refs:"; cat "$github"
+          echo "GitLab refs:"; cat "$gitlab"
+          if diff -u "$github" "$gitlab"; then
+            echo "GitLab branches and tags match GitHub."
+          else
+            echo "::error::GitLab branches and tags differ from GitHub (see diff above)"
+            exit 1
+          fi
