@@ -37,7 +37,13 @@ figures:
 
 repo:
   url:
-    home:
+    home: https://github.com/jmozez/tidymapr/
+    source: https://github.com/jmozez/tidymapr/blob/main/
+    issue: https://github.com/jmozez/tidymapr/issues/
+    user: https://gitlab.com/
+  branch: main
+
+home:
   title: "tidymapr: tidy mapping, spatial analysis and publication cartography"
   description: >
     Publication-quality maps and spatial analysis in R, in the style of a
