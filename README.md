@@ -108,7 +108,7 @@ builds from source. On Windows that needs
 needs the Xcode command-line tools (and gfortran for some packages). Most
 users should use the r-universe line above instead.
 
-The source code lives on GitHub, <https://github.com/jmozez/tidymapr>, with a mirror on GitLab, <https://gitlab.com/jimmy.moses/tidymapr>.
+The source code lives on GitHub only, <https://github.com/jmozez/tidymapr>.
 
 **sf**, **terra** and the other spatial packages are optional; install
 the ones you need with `install.packages(c("sf", "terra"))`.

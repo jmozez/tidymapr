@@ -160,7 +160,7 @@ reference:
 navbar:
   bg: dark
   structure:
-    left: [intro, install, userguide, tutorials, gallery, reference, news, ecosystem, search, github, gitlab]
+    left: [intro, install, userguide, tutorials, gallery, reference, news, ecosystem, search, github]
     right: []
   components:
     install:
@@ -205,10 +205,6 @@ navbar:
       icon: fa-github
       aria-label: Source code on GitHub
       href: https://github.com/jmozez/tidymapr
-    gitlab:
-      icon: fa-gitlab
-      aria-label: Source code on GitLab
-      href: https://gitlab.com/jimmy.moses/tidymapr
     intro:
       text: Get started
       href: articles/tidymapr.html
