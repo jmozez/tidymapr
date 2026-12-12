@@ -166,3 +166,26 @@ tmr_levels <- function(v) {
     sort(unique(as.character(v)))
   }
 }
+
+# Set the random seed for the rest of the calling function and give the
+# caller back their own random number stream when that function exits, so
+# a `seed` argument makes results reproducible without resetting the user's
+# session. `seed = NULL` leaves the stream alone.
+tmr_local_seed <- function(seed, frame = parent.frame()) {
+  if (is.null(seed)) {
+    return(invisible(NULL))
+  }
+  genv <- globalenv()
+  had_seed <- exists(".Random.seed", envir = genv, inherits = FALSE)
+  old_seed <- if (had_seed) get(".Random.seed", envir = genv, inherits = FALSE)
+  restore <- function() {
+    if (had_seed) {
+      assign(".Random.seed", old_seed, envir = genv) # nolint: object_name_linter.
+    } else if (exists(".Random.seed", envir = genv, inherits = FALSE)) {
+      rm(".Random.seed", envir = genv)
+    }
+  }
+  do.call(base::on.exit, list(as.call(list(restore)), add = TRUE), envir = frame)
+  set.seed(seed)
+  invisible(NULL)
+}
