@@ -201,7 +201,8 @@ print.tmr_sdm_ensemble <- function(x, ...) {
 # ---- internals ------------------------------------------------------------
 
 tmr_sdm_folds <- function(presence, coords, k, block_size, seed) {
-  set.seed(seed)
+  # Seed the rest of sdm_ensemble() and restore the user's stream when it ends
+  tmr_local_seed(seed, frame = parent.frame())
   if (is.null(coords)) {
     # Random folds, stratified by presence
     f <- integer(length(presence))

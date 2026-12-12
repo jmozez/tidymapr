@@ -1,5 +1,8 @@
 # tidymapr (development version)
 
+* `geo_moran(seed = )` and `sdm_ensemble()` no longer reset the session's
+  random number stream. They still give reproducible results for a given
+  `seed`, and the user's own random draws afterwards are unchanged.
 * Installation instructions now recommend r-universe binaries (no Rtools or Xcode
   needed on Windows or macOS), and there is a new Installation and
   troubleshooting article.
