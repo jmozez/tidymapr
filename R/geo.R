@@ -1265,9 +1265,7 @@ geo_moran <- function(data,
   w <- w / rs
 
   mi <- geo_moran_i(x, w)
-  if (!is.null(seed)) {
-    set.seed(seed)
-  }
+  tmr_local_seed(seed)
   null <- numeric(nperm)
   for (p in seq_len(nperm)) {
     null[p] <- geo_moran_i(sample(x), w)
