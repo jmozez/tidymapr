@@ -16,9 +16,12 @@ identifiers:
     value: "10.5281/zenodo.24182562"
     description: "All versions (concept DOI)"
   - type: doi
+    value: "10.5281/zenodo.25144870"
+    description: "Version 0.4.0"
+  - type: doi
     value: "10.5281/zenodo.24182563"
     description: "Version 0.2.0"
-date-released: "2026-11-16"
+date-released: "2026-12-13"
 license: MIT
 repository-code: "https://github.com/jmozez/tidymapr"
 url: "https://tidymapr.in4metrix.dev"
