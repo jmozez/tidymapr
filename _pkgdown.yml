@@ -16,16 +16,16 @@ template:
       alt: "tidymapr hex logo"
   light-switch: true
   bslib:
-    primary: "#349295"
-    secondary: "#11376B"
+    primary: "#1A9E93"
+    secondary: "#0E2A47"
     base_font: {google: "Inter"}
     heading_font: {google: "Inter"}
     code_font: {google: "JetBrains Mono"}
     font-size-base: 1rem
     line-height-base: 1.65
     headings-font-weight: 700
-    link-color: "#2A7F82"
-    navbar-bg: "#11376B"
+    link-color: "#13857B"
+    navbar-bg: "#0E2A47"
     border-radius: 0.5rem
 
 # Every figure, including reference-page examples, on an opaque white

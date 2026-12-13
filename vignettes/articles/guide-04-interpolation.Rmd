@@ -75,8 +75,8 @@ model <- tibble(distance = seq(0, 1600, 10)) |>
   mutate(gamma = vg$nugget + vg$psill * (1 - exp(-distance / vg$range)))
 
 ggplot2::ggplot(pairs, ggplot2::aes(distance, gamma)) +
-  ggplot2::geom_line(data = model, colour = "#349295", linewidth = 1) +
-  ggplot2::geom_point(ggplot2::aes(size = n), colour = "#11376B") +
+  ggplot2::geom_line(data = model, colour = "#1A9E93", linewidth = 1) +
+  ggplot2::geom_point(ggplot2::aes(size = n), colour = "#0E2A47") +
   ggplot2::labs(x = "Distance between samples (m)", y = "Semivariance of log zinc", size = "Pairs") +
   theme_tidymapr()
 ```
