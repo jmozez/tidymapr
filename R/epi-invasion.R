@@ -215,6 +215,21 @@ plot.tmr_epi_growth <- function(x, ...) {
 #' Shigesada, N. and Kawasaki, K. (1997). Biological Invasions: Theory and
 #' Practice. Oxford University Press.
 #' @export
+#' @examples
+#' # A synthetic invasion spreading 20 km a year from an origin in
+#' # north Queensland, with records scattered behind the front
+#' set.seed(2)
+#' origin <- c(145, -17)
+#' year <- stats::runif(500, 1950, 2000)
+#' dist_km <- (20 * (year - 1950) + 5) * sqrt(stats::runif(500))
+#' angle <- stats::runif(500, 0, 2 * pi)
+#' records <- data.frame(
+#'   lon = origin[1] + dist_km * cos(angle) / (111.32 * cos(origin[2] * pi / 180)),
+#'   lat = origin[2] + dist_km * sin(angle) / 111.32,
+#'   year = year
+#' )
+#' rate <- geo_spread_rate(records, date = year, origin = origin, method = "front")
+#' rate$estimate
 geo_spread_rate <- function(data,
                             date,
                             origin = NULL,

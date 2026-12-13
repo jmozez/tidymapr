@@ -15,10 +15,12 @@ test_that("the C++ lasso path matches glmnet", {
   w <- y + (1 - y) * 5
   pf <- c(1, 1, 2, 2, 0.5, 1)
   lam <- 10^seq(-1, -3, length.out = 30)
-  ref <- glmnet::glmnet(x, factor(y),
+  # Newer glmnet versions deprecate `thresh` in favour of `control`; the
+  # argument still works in every version, so its notice is not needed here
+  ref <- suppressWarnings(glmnet::glmnet(x, factor(y),
     family = "binomial", weights = w,
     penalty.factor = pf, lambda = lam, standardize = FALSE, thresh = 1e-12
-  )
+  ))
   ours <- tidymapr:::sdm_lasso_logit_cpp(x, y, w, pf, lam, thresh = 1e-12)
   expect_equal(unname(ours$beta[, 30]), unname(as.vector(ref$beta[, 30])), tolerance = 1e-3)
   expect_equal(ours$a0[30], unname(ref$a0[30]), tolerance = 1e-3)

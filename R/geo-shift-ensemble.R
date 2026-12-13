@@ -34,6 +34,29 @@
 #'   `SpatRaster` per lapse rate, in list `current`) and `members`, a named
 #'   list of `SpatRaster`s, one per GCM x SSP x lapse rate, with layers
 #'   named after `variables`; and a tibble `design` of the members.
+#' @examplesIf requireNamespace("terra", quietly = TRUE)
+#' # A small slope (a digital elevation model rising to the north) and a
+#' # stand-in for the CHELSA reader, so the example needs no download
+#' dem <- terra::rast(nrows = 20, ncols = 20, xmin = 145, xmax = 145.4,
+#'   ymin = -6.4, ymax = -6, crs = "EPSG:4326")
+#' dem <- (terra::init(dem, "y") + 6.4) * 8000
+#' reader <- function(area, variables, period, gcm = NULL, ssp = NULL) {
+#'   r <- terra::rast(nrows = 4, ncols = 4, xmin = 145, xmax = 145.4,
+#'     ymin = -6.4, ymax = -6, crs = "EPSG:4326")
+#'   terra::values(r) <- 20
+#'   warm <- if (is.null(gcm)) 0 else
+#'     c("gcm-a" = 1, "gcm-b" = 3)[[gcm]] * c(ssp126 = 0.5, ssp585 = 1)[[ssp]]
+#'   out <- r + warm
+#'   names(out) <- variables
+#'   out
+#' }
+#' scenarios <- geo_climate_scenarios(c(145, -6.4, 145.4, -6), dem, "bio1",
+#'   gcm = c("gcm-a", "gcm-b"), ssp = c("ssp126", "ssp585"), reader = reader)
+#' # A species with a thermal optimum of 20.5 degrees C
+#' niche <- function(x) exp(-((x[["bio1"]] - 20.5) / 1.5)^2)
+#' ens <- geo_shift_ensemble(niche, scenarios, dispersal_mean = 2000,
+#'   steps = 3, nsim = 5, seed = 1, elevation = dem)
+#' summary(ens, loss = 50)
 #' @name geo-shift-ensemble
 #' @seealso [geo_shift_simulate()], [sdm_integrated()], [geo_chelsa_area()].
 NULL
