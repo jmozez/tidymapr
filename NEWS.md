@@ -704,7 +704,7 @@ Install the latest version with `pak::pak("jmozez/tidymapr")`.
   directions.
 * Maps use real, published records only. New dataset `png_ants_sites`
   holds the published bait GPS of the 16 Mt Wilhelm ant transects (Mottl,
-  Moses and Klimes 2023, doi:10.5281/zenodo.8191946), and
+  Moses and Klimes 2023, <https://doi.org/10.5281/zenodo.8191946>), and
   `geo_example_sites()` returns their band centroids. The invented Wanang
   coordinates and the simulated Wanang stem case study are gone.
 * The Gallery now shows the real-data site, Hill-number, SRTM elevation
