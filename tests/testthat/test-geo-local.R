@@ -1,7 +1,8 @@
 ants_nb <- function(k) {
   skip_if_not_installed("spdep")
   xy <- cbind(png_ants_sites$lon, png_ants_sites$lat)
-  spdep::knn2nb(spdep::knearneigh(xy, k = k, longlat = TRUE))
+  # The sites form separate clusters, so spdep warns about sub-graphs
+  suppressWarnings(spdep::knn2nb(spdep::knearneigh(xy, k = k, longlat = TRUE)))
 }
 
 test_that("Gi* equals spdep::localG() for k-nearest and distance bands", {
@@ -13,7 +14,7 @@ test_that("Gi* equals spdep::localG() for k-nearest and distance bands", {
   )
   expect_equal(h$gi_star, as.numeric(ref), tolerance = 1e-10)
   xy <- cbind(png_ants_sites$lon, png_ants_sites$lat)
-  nbd <- spdep::dnearneigh(xy, 0, 3, longlat = TRUE)
+  nbd <- suppressWarnings(spdep::dnearneigh(xy, 0, 3, longlat = TRUE))
   hd <- geo_hotspot(png_ants_sites, elevation, dist = 3000)
   refd <- spdep::localG(
     png_ants_sites$elevation,
