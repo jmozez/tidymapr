@@ -1,4 +1,4 @@
-# tidymapr (development version)
+# tidymapr 0.4.0
 
 * `geo_moran(seed = )` and `sdm_ensemble()` no longer reset the session's
   random number stream. They still give reproducible results for a given
