@@ -108,8 +108,8 @@ knitr::kable(cg, digits = 3, caption = "Moran's I by distance band (distance in 
 
 ggplot2::ggplot(cg, ggplot2::aes(distance, moran)) +
   ggplot2::geom_hline(yintercept = 0, colour = "grey50") +
-  ggplot2::geom_line(colour = "#349295") +
-  ggplot2::geom_point(colour = "#349295", size = 2.5) +
+  ggplot2::geom_line(colour = "#1A9E93") +
+  ggplot2::geom_point(colour = "#1A9E93", size = 2.5) +
   ggplot2::labs(x = "Distance between samples (m)", y = "Moran's I") +
   theme_tidymapr()
 ```

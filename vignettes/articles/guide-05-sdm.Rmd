@@ -153,7 +153,7 @@ rc <- bind_rows(
   curve("bio12", "Annual precipitation (mm)")
 )
 ggplot2::ggplot(rc, ggplot2::aes(value, suitability)) +
-  ggplot2::geom_line(colour = "#349295", linewidth = 1) +
+  ggplot2::geom_line(colour = "#1A9E93", linewidth = 1) +
   ggplot2::facet_wrap(~variable, scales = "free_x") +
   ggplot2::labs(x = NULL, y = "Predicted suitability (cloglog)") +
   theme_tidymapr()
