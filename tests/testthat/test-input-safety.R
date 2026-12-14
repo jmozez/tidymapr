@@ -66,6 +66,7 @@ fill_values <- function(p) {
 
 test_that("named palettes colour categories by name on every layer type", {
   skip_if_not_installed("sf")
+  skip_if_not_installed("ggnewscale")
   pal <- c(hot = "#B2182B", cold = "#2166AC", "not significant" = "grey85")
   g <- c("not significant", "hot", "cold")
   pts <- sf::st_as_sf(data.frame(x = 1:3, y = 1:3, g = g), coords = c("x", "y"), crs = 4326)
@@ -86,6 +87,7 @@ test_that("named palettes colour categories by name on every layer type", {
 
 test_that("a named palette missing a category is an error, not a guess", {
   skip_if_not_installed("sf")
+  skip_if_not_installed("ggnewscale")
   pts <- sf::st_as_sf(data.frame(x = 1:3, y = 1:3, g = c("a", "b", "c")),
     coords = c("x", "y"), crs = 4326
   )
@@ -97,6 +99,7 @@ test_that("a named palette missing a category is an error, not a guess", {
 
 test_that("factor categories keep their level order", {
   skip_if_not_installed("sf")
+  skip_if_not_installed("ggnewscale")
   g <- factor(c("low", "mid", "high"), levels = c("low", "mid", "high"))
   pts <- sf::st_as_sf(data.frame(x = 1:3, y = 1:3, g = g), coords = c("x", "y"), crs = 4326)
   v <- fill_values(map_build(geo_map() |> map_points(pts, fill = g)))

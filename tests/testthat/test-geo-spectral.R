@@ -1,6 +1,8 @@
 s2_lux <- function() {
   skip_if_not_installed("terra")
-  terra::rast(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
+  path <- system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra")
+  skip_if(!nzchar(path), "terra has no example file sent2_L2A_2024-08-24.tif")
+  terra::rast(path)
 }
 
 test_that("spectral indices equal their formulas and Otsu splits the histogram", {

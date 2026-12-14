@@ -113,7 +113,7 @@ All three need the patchwork package; the result is a patchwork object
 that prints as one figure and saves with \code{\link[=geo_save]{geo_save()}}.
 }
 \examples{
-\dontshow{if (rlang::is_installed(c("ggplot2", "patchwork", "sf"))) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed(c("ggplot2", "patchwork", "sf", "ggnewscale"))) withAutoprint(\{ # examplesIf}
 nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 nc$`1974-78` <- 1000 * nc$SID74 / nc$BIR74
 nc$`1979-84` <- 1000 * nc$SID79 / nc$BIR79

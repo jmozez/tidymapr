@@ -52,7 +52,7 @@ and the area above the cut is reported, for example vegetated or water
 area.
 }
 \examples{
-\dontshow{if (rlang::is_installed("terra")) withAutoprint(\{ # examplesIf}
+\dontshow{if (nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))) withAutoprint(\{ # examplesIf}
 # Sentinel-2 Level-2A bands over Luxembourg, 24 August 2024 (terra)
 s2 <- terra::rast(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 ndvi <- geo_spectral_index(s2, "NDVI", threshold = "otsu")
