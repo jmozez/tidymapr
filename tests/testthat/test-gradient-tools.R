@@ -145,6 +145,7 @@ test_that("geo_patches() and geo_largest_patch() keep the main land mass", {
 
 test_that("default legend labels never show an object dump", {
   skip_if_not_installed("sf")
+  skip_if_not_installed("ggnewscale")
   pts <- sf::st_as_sf(data.frame(x = 0:1, y = 0:1), coords = c("x", "y"), crs = 4326)
   labs <- function(m) {
     b <- ggplot2::ggplot_build(map_build(m))

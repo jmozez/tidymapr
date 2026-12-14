@@ -52,7 +52,7 @@ spectral species; 1: exponential Shannon; 2: inverse Simpson).
 The window step runs in C++ on several cores.
 }
 \examples{
-\dontshow{if (rlang::is_installed("terra")) withAutoprint(\{ # examplesIf}
+\dontshow{if (rlang::is_installed("terra") && nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))) withAutoprint(\{ # examplesIf}
 s2 <- terra::rast(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 set.seed(1)
 sd <- geo_spectral_diversity(s2, window = 5, k = 15)

@@ -33,6 +33,7 @@ test_that("facet by a grouping column works", {
 })
 
 test_that("panels and insets combine maps", {
+  skip_if_not_installed("ggnewscale")
   x <- nc()
   a <- geo_automap(x, p74, basemap = "none")
   m <- geo_map(scale_bar = FALSE, north_arrow = FALSE) |>
