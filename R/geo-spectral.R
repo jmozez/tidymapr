@@ -37,7 +37,7 @@
 #'   gray-level histograms. *IEEE Transactions on Systems, Man, and
 #'   Cybernetics*, 9, 62-66. \doi{10.1109/TSMC.1979.4310076}
 #' @export
-#' @examplesIf rlang::is_installed("terra") && nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
+#' @examplesIf nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 #' # Sentinel-2 Level-2A bands over Luxembourg, 24 August 2024 (terra)
 #' s2 <- terra::rast(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 #' ndvi <- geo_spectral_index(s2, "NDVI", threshold = "otsu")
@@ -129,7 +129,7 @@ geo_spectral_index <- function(x,
 #'   Jost, L. (2006). Entropy and diversity. *Oikos*, 113, 363-375.
 #'   \doi{10.1111/j.2006.0030-1299.14714.x}
 #' @export
-#' @examplesIf rlang::is_installed("terra") && nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
+#' @examplesIf nzchar(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 #' s2 <- terra::rast(system.file("ex/sent2_L2A_2024-08-24.tif", package = "terra"))
 #' set.seed(1)
 #' sd <- geo_spectral_diversity(s2, window = 5, k = 15)
